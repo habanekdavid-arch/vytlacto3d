@@ -436,6 +436,11 @@ const messages: Messages = {
     hu: "Fizetés befejezése →",
     de: "Zahlung abschließen →",
   },
+  "Pozor: výška pod 0,4 mm je tenšia ako dve vrstvy tlače — model môže byť veľmi krehký alebo sa nemusí dať vytlačiť.": {
+    en: "Note: a height below 0.4 mm is thinner than two print layers — the model may be very fragile or not printable.",
+    hu: "Figyelem: a 0,4 mm alatti magasság vékonyabb két nyomtatási rétegnél — a modell nagyon törékeny lehet, vagy nem nyomtatható.",
+    de: "Achtung: Eine Höhe unter 0,4 mm ist dünner als zwei Druckschichten — das Modell kann sehr zerbrechlich oder nicht druckbar sein.",
+  },
   "Analýza modelu": {
     en: "Model analysis",
     hu: "Modellelemzés",

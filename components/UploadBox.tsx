@@ -4,7 +4,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { upload } from "@vercel/blob/client";
 import { friendlyUploadError, uploadContentType } from "@/lib/upload-types";
 import { ThreeMfError, convert3mfToStl } from "@/lib/threemf";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
 import { relaxAcceptOnMobile } from "@/lib/file-accept";
 import { OUTPUT_LONGEST_MM, isRasterImage, loadPixels, rasterImageToSvgFile } from "@/lib/image-to-svg";
 import { PALETTE_HEX, extractColorLayers, loadSvgPixels, type ColorLayer } from "@/lib/color-layers";
@@ -40,6 +40,62 @@ export type UploadBoxHandle = { triggerOpen: () => void };
 // Zhodné s limitom v /api/analyze. Kontroluje sa aj tu, aby zákazník nečakal
 // na nahranie stomegového súboru, ktorý server aj tak odmietne.
 const MAX_MODEL_MB = 100;
+
+/**
+ * Výška v mm s desatinným miestom (krok 0,1). Prijme bodku aj čiarku
+ * („0.1“ aj „0,1“) — číselné pole prehliadača čiarku často odmietne.
+ */
+function MmInput({
+  value,
+  min,
+  max,
+  onChange,
+  ariaLabel,
+  className,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+  ariaLabel: string;
+  className: string;
+}) {
+  const locale = useLocale();
+  const [draft, setDraft] = useState<string | null>(null);
+  const round = (v: number) => Math.round(v * 10) / 10;
+  const fmt = (v: number) => (locale === "en" ? String(round(v)) : String(round(v)).replace(".", ","));
+  const parse = (text: string) => Number(text.trim().replace(",", "."));
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      value={draft ?? fmt(value)}
+      aria-label={ariaLabel}
+      className={className}
+      onChange={(e) => {
+        const text = e.target.value.replace(/[^0-9.,]/g, "");
+        setDraft(text);
+        const v = parse(text);
+        if (Number.isFinite(v) && v >= min && v <= max) onChange(round(v));
+      }}
+      onBlur={() => {
+        if (draft !== null) {
+          const v = parse(draft);
+          onChange(Number.isFinite(v) && v > 0 ? Math.min(max, Math.max(min, round(v))) : value);
+        }
+        setDraft(null);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+          const v = Math.min(max, Math.max(min, round(value + (e.key === "ArrowUp" ? 0.1 : -0.1))));
+          setDraft(null);
+          onChange(v);
+        }
+      }}
+    />
+  );
+}
 
 const UploadBox = forwardRef<UploadBoxHandle, {
   onUploaded: (data: Uploaded) => void;
@@ -552,14 +608,12 @@ const UploadBox = forwardRef<UploadBoxHandle, {
                       </option>
                     ))}
                   </select>
-                  <input
-                    type="number"
-                    min={0.4}
-                    max={200}
-                    step={0.2}
+                  <MmInput
                     value={s.heightMm}
-                    onChange={(e) => update({ heightMm: Math.max(0.4, Math.min(200, Number(e.target.value) || 0.4)) })}
-                    aria-label={t("Výška (mm)")}
+                    min={0.1}
+                    max={200}
+                    onChange={(heightMm) => update({ heightMm })}
+                    ariaLabel={t("Výška (mm)")}
                     className="w-20 rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm outline-none focus:border-[#FFAE00]"
                   />
                   <span className="text-xs text-neutral-500">mm</span>
@@ -593,14 +647,12 @@ const UploadBox = forwardRef<UploadBoxHandle, {
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <input
-              type="number"
-              min={1}
-              max={200}
-              step={1}
+            <MmInput
               value={svgThicknessMm}
-              onChange={(e) => setSvgThicknessMm(Number(e.target.value || 10))}
-              onKeyDown={(e) => { if (e.key === "." || e.key === ",") e.preventDefault(); }}
+              min={0.1}
+              max={200}
+              onChange={setSvgThicknessMm}
+              ariaLabel={t("Výška (mm)")}
               className="w-32 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#FFAE00]"
             />
             <span className="text-sm text-neutral-600">mm</span>
@@ -615,6 +667,12 @@ const UploadBox = forwardRef<UploadBoxHandle, {
               </button>
             )}
           </div>
+
+          {svgThicknessMm < 0.4 && (
+            <p className="mt-2 text-xs font-semibold text-amber-700">
+              {t("Pozor: výška pod 0,4 mm je tenšia ako dve vrstvy tlače — model môže byť veľmi krehký alebo sa nemusí dať vytlačiť.")}
+            </p>
+          )}
 
           {isSvgMode && !isReconverting && (
             <p className="mt-2 text-xs text-neutral-400">
