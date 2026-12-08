@@ -49,3 +49,6 @@ node_modules
 .env.local
 uploads
 storage
+
+# OpenCascade pre STEP — kopíruje scripts/copy-occt.cjs
+/public/occt/

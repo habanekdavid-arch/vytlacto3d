@@ -13,7 +13,7 @@ import { DeliveryScene, ModelScene, PriceScene, SettingsScene, UploadScene } fro
 const STEPS: { title: string; text: string; scene: () => ReactNode }[] = [
   {
     title: "1. Nahrajte model",
-    text: "Pretiahnite súbor STL, OBJ alebo 3MF do konfigurátora. Máte len logo? Stačí SVG, PNG alebo JPG — 3D model z neho vytvoríme.",
+    text: "Pretiahnite súbor STL, OBJ, 3MF alebo STEP do konfigurátora. Máte len logo? Stačí SVG, PNG alebo JPG — 3D model z neho vytvoríme.",
     scene: () => <UploadScene />,
   },
   {

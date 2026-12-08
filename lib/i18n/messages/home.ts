@@ -801,15 +801,15 @@ const messages: Messages = {
     hu: "Elemzés és ár",
     de: "Analyse & Preis",
   },
-  "Podporujeme STL, OBJ, 3MF, SVG a obrázky PNG alebo JPG.": {
-    en: "We support STL, OBJ, 3MF, SVG and PNG or JPG images.",
-    hu: "STL, OBJ, 3MF, SVG fájlokat és PNG vagy JPG képeket támogatunk.",
-    de: "Wir unterstützen STL, OBJ, 3MF, SVG sowie PNG- oder JPG-Bilder.",
+  "Podporujeme STL, OBJ, 3MF, STEP, SVG a obrázky PNG alebo JPG.": {
+    en: "We support STL, OBJ, 3MF, STEP, SVG and PNG or JPG images.",
+    hu: "STL, OBJ, 3MF, STEP, SVG fájlokat és PNG vagy JPG képeket támogatunk.",
+    de: "Wir unterstützen STL, OBJ, 3MF, STEP, SVG sowie PNG- oder JPG-Bilder.",
   },
-  "Nahrajte STL, OBJ, 3MF, SVG alebo obrázok": {
-    en: "Upload an STL, OBJ, 3MF, SVG or image",
-    hu: "Töltsön fel STL, OBJ, 3MF, SVG fájlt vagy képet",
-    de: "STL, OBJ, 3MF, SVG oder Bild hochladen",
+  "Nahrajte STL, OBJ, 3MF, STEP, SVG alebo obrázok": {
+    en: "Upload an STL, OBJ, 3MF, STEP, SVG or image",
+    hu: "Töltsön fel STL, OBJ, 3MF, STEP, SVG fájlt vagy képet",
+    de: "STL, OBJ, 3MF, STEP, SVG oder Bild hochladen",
   },
   "SVG aj obrázok (PNG, JPG) automaticky vytiahneme do 3D s nastavenou výškou. STL a OBJ súbory sa spracujú priamo.": {
     en: "We automatically extrude SVG files and images (PNG, JPG) into 3D at the height you set. STL and OBJ files are processed directly.",
@@ -836,10 +836,10 @@ const messages: Messages = {
     hu: "A kép átalakítása 3D modellé…",
     de: "Bild wird in ein 3D-Modell umgewandelt…",
   },
-  "Podporujeme STL, OBJ, 3MF, SVG aj obrázky PNG a JPG. STL, OBJ a 3MF sa spracujú priamo, SVG a obrázky (napr. logo) automaticky vytiahneme do 3D s nastaviteľnou výškou.": {
-    en: "We support STL, OBJ, 3MF, SVG and PNG and JPG images. STL, OBJ and 3MF are processed directly; SVG files and images (e.g. a logo) are automatically extruded into 3D with an adjustable height.",
-    hu: "STL, OBJ, 3MF, SVG fájlokat, valamint PNG és JPG képeket támogatunk. Az STL, OBJ és 3MF fájlokat közvetlenül feldolgozzuk, az SVG fájlokat és képeket (pl. logót) automatikusan 3D-be húzzuk állítható magassággal.",
-    de: "Wir unterstützen STL, OBJ, 3MF, SVG sowie PNG- und JPG-Bilder. STL, OBJ und 3MF werden direkt verarbeitet, SVG-Dateien und Bilder (z. B. ein Logo) extrudieren wir automatisch mit einstellbarer Höhe zu 3D.",
+  "Podporujeme STL, OBJ, 3MF, STEP, SVG aj obrázky PNG a JPG. STL, OBJ, 3MF a STEP sa spracujú priamo, SVG a obrázky (napr. logo) automaticky vytiahneme do 3D s nastaviteľnou výškou.": {
+    en: "We support STL, OBJ, 3MF, STEP, SVG and PNG and JPG images. STL, OBJ, 3MF and STEP are processed directly; SVG files and images (e.g. a logo) are automatically extruded into 3D with an adjustable height.",
+    hu: "STL, OBJ, 3MF, STEP, SVG fájlokat, valamint PNG és JPG képeket támogatunk. Az STL, OBJ, 3MF és STEP fájlokat közvetlenül feldolgozzuk, az SVG fájlokat és képeket (pl. logót) automatikusan 3D-be húzzuk állítható magassággal.",
+    de: "Wir unterstützen STL, OBJ, 3MF, STEP, SVG sowie PNG- und JPG-Bilder. STL, OBJ, 3MF und STEP werden direkt verarbeitet, SVG-Dateien und Bilder (z. B. ein Logo) extrudieren wir automatisch mit einstellbarer Höhe zu 3D.",
   },
   "Nahrajte STL, OBJ alebo SVG súbor vášho 3D modelu — alebo obrázok loga (PNG, JPG), ktorý vytiahneme do 3D — priamo na našu stránku. Náš systém automaticky analyzuje model — objem, povrch aj previsy — a vypočíta hmotnosť a presnú cenu.": {
     en: "Upload the STL, OBJ or SVG file of your 3D model — or a logo image (PNG, JPG) that we extrude into 3D — right on our website. Our system automatically analyses the model — volume, surface and overhangs — and calculates the weight and exact price.",
@@ -1483,6 +1483,15 @@ const messages: Messages = {
   "Súbor 3MF sa nepodarilo spracovať.": { en: "The 3MF file could not be processed.", hu: "A 3MF fájlt nem sikerült feldolgozni.", de: "Die 3MF-Datei konnte nicht verarbeitet werden." },
   "Súbor 3MF sa nepodarilo otvoriť (nie je to platný 3MF).": { en: "The 3MF file could not be opened (not a valid 3MF).", hu: "A 3MF fájlt nem sikerült megnyitni (nem érvényes 3MF).", de: "Die 3MF-Datei konnte nicht geöffnet werden (keine gültige 3MF)." },
   "V súbore 3MF sa nenašiel žiadny tvar na tlač.": { en: "No printable shape was found in the 3MF file.", hu: "A 3MF fájlban nem található nyomtatható forma.", de: "In der 3MF-Datei wurde keine druckbare Form gefunden." },
+  "Súbor STEP sa nepodarilo spracovať.": { en: "The STEP file could not be processed.", hu: "A STEP fájlt nem sikerült feldolgozni.", de: "Die STEP-Datei konnte nicht verarbeitet werden." },
+  "Súbor STEP je väčší ako 100 MB.": { en: "The STEP file is larger than 100 MB.", hu: "A STEP fájl nagyobb mint 100 MB.", de: "Die STEP-Datei ist größer als 100 MB." },
+  "Toto nie je platný súbor STEP (chýba hlavička ISO-10303-21).": { en: "This is not a valid STEP file (the ISO-10303-21 header is missing).", hu: "Ez nem érvényes STEP fájl (hiányzik az ISO-10303-21 fejléc).", de: "Dies ist keine gültige STEP-Datei (der ISO-10303-21-Header fehlt)." },
+  "Súbor STEP sa nepodarilo otvoriť (je poškodený alebo to nie je STEP).": { en: "The STEP file could not be opened (it is damaged or not a STEP file).", hu: "A STEP fájlt nem sikerült megnyitni (sérült, vagy nem STEP fájl).", de: "Die STEP-Datei konnte nicht geöffnet werden (beschädigt oder keine STEP-Datei)." },
+  "V súbore STEP sa nenašiel žiadny tvar. Ak je to zostava, ktorá odkazuje na ďalšie súbory, exportujte ju z CAD programu ako jeden súbor (alebo ako STL).": { en: "No shape was found in the STEP file. If it is an assembly referencing other files, export it from your CAD program as a single file (or as STL).", hu: "A STEP fájlban nem található forma. Ha ez egy más fájlokra hivatkozó összeállítás, exportálja a CAD programból egyetlen fájlként (vagy STL-ként).", de: "In der STEP-Datei wurde keine Form gefunden. Wenn es eine Baugruppe mit Verweisen auf andere Dateien ist, exportieren Sie sie aus Ihrem CAD-Programm als eine Datei (oder als STL)." },
+  "Model v súbore STEP je príliš zložitý (priveľa trojuholníkov). Exportujte ho prosím ako STL.": { en: "The model in the STEP file is too complex (too many triangles). Please export it as STL.", hu: "A STEP fájlban lévő modell túl összetett (túl sok háromszög). Kérjük, exportálja STL-ként.", de: "Das Modell in der STEP-Datei ist zu komplex (zu viele Dreiecke). Bitte als STL exportieren." },
+  "Spracovanie súboru STEP trvalo príliš dlho. Exportujte ho prosím ako STL alebo nám ho pošlite cez formulár „Napíšte nám“.": { en: "Processing the STEP file took too long. Please export it as STL or send it to us via the “Write to us” form.", hu: "A STEP fájl feldolgozása túl sokáig tartott. Kérjük, exportálja STL-ként, vagy küldje el nekünk az „Írjon nekünk” űrlapon.", de: "Die Verarbeitung der STEP-Datei hat zu lange gedauert. Bitte als STL exportieren oder über das Formular „Schreiben Sie uns“ senden." },
+  "Súbor STEP sa nepodarilo spracovať (načítanie zlyhalo). Skúste to znova alebo ho exportujte ako STL.": { en: "The STEP file could not be processed (loading failed). Try again or export it as STL.", hu: "A STEP fájlt nem sikerült feldolgozni (a betöltés sikertelen). Próbálja újra, vagy exportálja STL-ként.", de: "Die STEP-Datei konnte nicht verarbeitet werden (Laden fehlgeschlagen). Erneut versuchen oder als STL exportieren." },
+  "Váš prehliadač nevie spracovať STEP. Skúste iný prehliadač alebo súbor exportujte ako STL.": { en: "Your browser cannot process STEP. Try another browser or export the file as STL.", hu: "A böngészője nem tudja feldolgozni a STEP fájlt. Próbáljon másik böngészőt, vagy exportálja STL-ként.", de: "Ihr Browser kann STEP nicht verarbeiten. Anderen Browser verwenden oder als STL exportieren." },
 };
 
 export default messages;

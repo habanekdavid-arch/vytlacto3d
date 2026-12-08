@@ -167,7 +167,7 @@ export const INTENTS: TlackoIntent[] = [
     id: "subory",
     keywords: ["subor", "format", "stl", "obj", "3mf", "step", "stp", "nahrat", "nahrajem", "upload", "aky subor"],
     answer:
-      "Do kalkulátora nahráte 3D model vo formáte STL, OBJ alebo 3MF. Prijímame aj obrázky SVG, PNG, JPG a WEBP — z nich vytvoríme 3D model (napr. logo alebo nápis). Formát STEP konfigurátor nevie otvoriť — vyexportujte ho do STL, alebo nám ho pošlite cez formulár „Napíšte nám“ a nacenníme ho.",
+      "Do kalkulátora nahráte 3D model vo formáte STL, OBJ, 3MF alebo STEP (.step, .stp — z CAD programov ako SolidWorks, Fusion 360 či FreeCAD). Prijímame aj obrázky SVG, PNG, JPG a WEBP — z nich vytvoríme 3D model (napr. logo alebo nápis). Zostavu STEP, ktorá odkazuje na ďalšie súbory, exportujte ako jeden súbor.",
     actions: [toCalc, { kind: "link", label: "Ako pripraviť STL", href: LINKS.blogStl }],
   },
   {

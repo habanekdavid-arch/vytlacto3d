@@ -4,6 +4,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { upload } from "@vercel/blob/client";
 import { friendlyUploadError, uploadContentType } from "@/lib/upload-types";
 import { ThreeMfError, convert3mfToStl } from "@/lib/threemf";
+import { StepError, convertStepToStl, isStepName } from "@/lib/step";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { relaxAcceptOnMobile } from "@/lib/file-accept";
 import { OUTPUT_LONGEST_MM, isRasterImage, loadPixels, rasterImageToSvgFile } from "@/lib/image-to-svg";
@@ -365,14 +366,17 @@ const UploadBox = forwardRef<UploadBoxHandle, {
         originalFileName.endsWith(".obj") ||
         originalFileName.endsWith(".svg") ||
         originalFileName.endsWith(".3mf") ||
+        isStepName(originalFileName) ||
         isRasterImage(originalFileName);
 
-      if (!isAllowed) throw new Error(t("Podporujeme STL, OBJ, 3MF, SVG a obrázky PNG alebo JPG."));
+      if (!isAllowed) throw new Error(t("Podporujeme STL, OBJ, 3MF, STEP, SVG a obrázky PNG alebo JPG."));
 
       // Obrázok a SVG si uložíme popri prevode na 3D model.
-      // Pôvodný súbor sa uloží k objednávke (obrázok/SVG aj 3MF — ten sa tlačí z originálu).
+      // Pôvodný súbor sa uloží k objednávke (obrázok/SVG, 3MF aj STEP — podklad k tlači).
       const isImageSource =
-        isRasterImage(originalFileName) || originalFileName.endsWith(".svg") || originalFileName.endsWith(".3mf");
+        isRasterImage(originalFileName) ||
+        originalFileName.endsWith(".svg") ||
+        originalFileName.endsWith(".3mf");
       const sourcePromise = isImageSource ? uploadSource(originalFile) : Promise.resolve(undefined);
       setSourceUrl(undefined);
 
@@ -428,6 +432,24 @@ const UploadBox = forwardRef<UploadBoxHandle, {
         }
         onPreviewFile?.(stlFile);
         const src = await sourcePromise;
+        setSourceUrl(src);
+        await uploadAndAnalyze(stlFile, { configDefaults: sourceDefaults(src) });
+      } else if (isStepName(originalFileName)) {
+        // STEP (CAD) → STL v prehliadači cez OpenCascade; ďalej ako bežný
+        // model. Originál ide k objednávke ako podklad.
+        setColorLayers(null);
+        setOriginalSvgFile(null);
+        onPreviewFile?.(null);
+        onProgress?.("convert", 0);
+        let stlFile: File;
+        try {
+          stlFile = await convertStepToStl(originalFile);
+        } catch (e: any) {
+          throw new Error(e instanceof StepError ? t(e.message) : t("Súbor STEP sa nepodarilo spracovať."));
+        }
+        onPreviewFile?.(stlFile);
+        // Originál sa nahrá až po úspešnom prevode (pri chybnom súbore nie).
+        const src = await uploadSource(originalFile);
         setSourceUrl(src);
         await uploadAndAnalyze(stlFile, { configDefaults: sourceDefaults(src) });
       } else {
@@ -523,7 +545,7 @@ const UploadBox = forwardRef<UploadBoxHandle, {
           </div>
 
           <h3 className="mt-4 text-xl font-extrabold text-neutral-900">
-            {t("Nahrajte STL, OBJ, 3MF, SVG alebo obrázok")}
+            {t("Nahrajte STL, OBJ, 3MF, STEP, SVG alebo obrázok")}
           </h3>
 
           <p className="mx-auto mt-3 hidden max-w-xl text-sm leading-relaxed text-neutral-600 sm:block">
@@ -535,7 +557,7 @@ const UploadBox = forwardRef<UploadBoxHandle, {
           </div>
 
           <p className="mt-3 text-xs text-neutral-500">
-            {t("Podporované formáty:")} .STL, .OBJ, .3MF, .SVG, .PNG, .JPG
+            {t("Podporované formáty:")} .STL, .OBJ, .3MF, .STEP, .SVG, .PNG, .JPG
           </p>
           {/* Formulár s radami je až na konci stránky — sem ho vidí každý. */}
           <a
@@ -686,7 +708,7 @@ const UploadBox = forwardRef<UploadBoxHandle, {
       <input
         ref={inputRef}
         type="file"
-        accept=".stl,.obj,.3mf,.svg,.png,.jpg,.jpeg,.webp,.v3d"
+        accept=".stl,.obj,.3mf,.step,.stp,.svg,.png,.jpg,.jpeg,.webp,.v3d"
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
