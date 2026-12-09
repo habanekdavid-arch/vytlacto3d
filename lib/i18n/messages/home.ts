@@ -1492,6 +1492,7 @@ const messages: Messages = {
   "Spracovanie súboru STEP trvalo príliš dlho. Exportujte ho prosím ako STL alebo nám ho pošlite cez formulár „Napíšte nám“.": { en: "Processing the STEP file took too long. Please export it as STL or send it to us via the “Write to us” form.", hu: "A STEP fájl feldolgozása túl sokáig tartott. Kérjük, exportálja STL-ként, vagy küldje el nekünk az „Írjon nekünk” űrlapon.", de: "Die Verarbeitung der STEP-Datei hat zu lange gedauert. Bitte als STL exportieren oder über das Formular „Schreiben Sie uns“ senden." },
   "Súbor STEP sa nepodarilo spracovať (načítanie zlyhalo). Skúste to znova alebo ho exportujte ako STL.": { en: "The STEP file could not be processed (loading failed). Try again or export it as STL.", hu: "A STEP fájlt nem sikerült feldolgozni (a betöltés sikertelen). Próbálja újra, vagy exportálja STL-ként.", de: "Die STEP-Datei konnte nicht verarbeitet werden (Laden fehlgeschlagen). Erneut versuchen oder als STL exportieren." },
   "Váš prehliadač nevie spracovať STEP. Skúste iný prehliadač alebo súbor exportujte ako STL.": { en: "Your browser cannot process STEP. Try another browser or export the file as STL.", hu: "A böngészője nem tudja feldolgozni a STEP fájlt. Próbáljon másik böngészőt, vagy exportálja STL-ként.", de: "Ihr Browser kann STEP nicht verarbeiten. Anderen Browser verwenden oder als STL exportieren." },
+  "Telefón *": { en: "Phone *", hu: "Telefon *", de: "Telefon *" },
 };
 
 export default messages;

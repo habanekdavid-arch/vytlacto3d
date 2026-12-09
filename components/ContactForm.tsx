@@ -363,10 +363,11 @@ export default function ContactForm({
 
         <div className="sm:col-span-2">
           <label className="text-sm font-semibold text-neutral-700">
-            {t("Telefón")} <span className="font-normal text-neutral-400">{t("(nepovinné)")}</span>
+            {t("Telefón *")}
           </label>
           <input
             type="tel"
+            required
             inputMode="tel"
             autoComplete="tel"
             maxLength={30}

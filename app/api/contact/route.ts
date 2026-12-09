@@ -85,9 +85,9 @@ export async function POST(req: NextRequest) {
   if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "Zadajte platný email." }, { status: 400 });
   }
-  // Telefón je nepovinný; ak je vyplnený, len číslice, medzery a + ( ) / - .
-  if (phone && (phone.length > 30 || !/^[+0-9 ()/.-]{6,30}$/.test(phone) || phone.replace(/\D/g, "").length < 6)) {
-    return NextResponse.json({ error: "Zadajte platné telefónne číslo (alebo pole nechajte prázdne)." }, { status: 400 });
+  // Telefón je povinný: číslice, medzery a + ( ) / - . (aspoň 6 číslic).
+  if (!phone || phone.length > 30 || !/^[+0-9 ()/.-]{6,30}$/.test(phone) || phone.replace(/\D/g, "").length < 6) {
+    return NextResponse.json({ error: "Zadajte platné telefónne číslo." }, { status: 400 });
   }
   if (!subject || subject.length > 200) {
     return NextResponse.json({ error: "Zadajte predmet správy." }, { status: 400 });
