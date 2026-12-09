@@ -55,6 +55,7 @@ export async function POST(req: NextRequest) {
 
   const name = String(body?.name ?? "").trim();
   const email = String(body?.email ?? "").trim();
+  const phone = String(body?.phone ?? "").trim();
   const subject = String(body?.subject ?? "").trim();
   const message = String(body?.message ?? "").trim();
   const inquiryType = parseInquiryType(body?.inquiryType);
@@ -84,6 +85,10 @@ export async function POST(req: NextRequest) {
   if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "Zadajte platný email." }, { status: 400 });
   }
+  // Telefón je nepovinný; ak je vyplnený, len číslice, medzery a + ( ) / - .
+  if (phone && (phone.length > 30 || !/^[+0-9 ()/.-]{6,30}$/.test(phone) || phone.replace(/\D/g, "").length < 6)) {
+    return NextResponse.json({ error: "Zadajte platné telefónne číslo (alebo pole nechajte prázdne)." }, { status: 400 });
+  }
   if (!subject || subject.length > 200) {
     return NextResponse.json({ error: "Zadajte predmet správy." }, { status: 400 });
   }
@@ -97,7 +102,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await sendContactFormEmail({ name, email, subject, message, attachments, inquiryType });
+    await sendContactFormEmail({ name, email, phone, subject, message, attachments, inquiryType });
   } catch (err) {
     console.error("Contact form email failed:", err);
     return NextResponse.json(

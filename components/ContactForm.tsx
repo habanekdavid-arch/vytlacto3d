@@ -71,6 +71,7 @@ export default function ContactForm({
   const [inquiryType, setInquiryType] = useState<InquiryType>("mam-model");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
@@ -185,6 +186,7 @@ export default function ContactForm({
           inquiryType,
           name,
           email,
+          phone,
           subject,
           message,
           website,
@@ -203,6 +205,7 @@ export default function ContactForm({
       setStatus("ok");
       setName("");
       setEmail("");
+      setPhone("");
       setSubject("");
       setMessage("");
       setAttachments([]);
@@ -354,6 +357,22 @@ export default function ContactForm({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            className={inputClasses}
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className="text-sm font-semibold text-neutral-700">
+            {t("Telefón")} <span className="font-normal text-neutral-400">{t("(nepovinné)")}</span>
+          </label>
+          <input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            maxLength={30}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+421 9xx xxx xxx"
             className={inputClasses}
           />
         </div>
