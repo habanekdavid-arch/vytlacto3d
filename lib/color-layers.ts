@@ -21,6 +21,7 @@ export const PALETTE_HEX: Record<string, string> = {
   green: "#16A34A",
   purple: "#9333EA",
   orange: "#F97316",
+  yellow: "#EAB308",
 };
 
 export type ColorLayer = {

@@ -86,10 +86,10 @@ const messages: Messages = {
     hu: "PLA, PETG vagy ABS anyag",
     de: "Material PLA, PETG oder ABS",
   },
-  "8 farieb": {
-    en: "8 colours",
-    hu: "8 szín",
-    de: "8 Farben",
+  "9 farieb": {
+    en: "9 colours",
+    hu: "9 szín",
+    de: "9 Farben",
   },
   "Kvalita tlače": {
     en: "Print quality",

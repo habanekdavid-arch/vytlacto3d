@@ -48,7 +48,7 @@ export default async function ProduktPage({ params }: Props) {
   const options = [
     ...(multicolor
       ? [t("Farbu každého dielu (najviac 4 farby)")]
-      : [t("Materiál PLA, PETG, ABS alebo PA6-CF"), t("8 farieb")]),
+      : [t("Materiál PLA, PETG, ABS alebo PA6-CF"), t("9 farieb")]),
     t("Kvalita tlače"),
     t("Výplň (pevnosť)"),
     t("Veľkosť v percentách"),

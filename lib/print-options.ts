@@ -28,6 +28,7 @@ export const COLOR_LABELS: Record<string, string> = {
   green: "Zelená",
   purple: "Fialová",
   orange: "Oranžová",
+  yellow: "Žltá",
 };
 
 /**

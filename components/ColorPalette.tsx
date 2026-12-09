@@ -19,6 +19,7 @@ const COLORS: ColorOption[] = [
   { id: "green", name: "Zelená", swatchClass: "bg-green-500" },
   { id: "purple", name: "Fialová", swatchClass: "bg-violet-500" },
   { id: "orange", name: "Oranžová", swatchClass: "bg-orange-500" },
+  { id: "yellow", name: "Žltá", swatchClass: "bg-[#EAB308]", ringClass: "ring-black/10" },
 ];
 
 export default function ColorPalette({

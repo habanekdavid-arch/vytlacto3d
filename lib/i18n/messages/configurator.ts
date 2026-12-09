@@ -266,6 +266,11 @@ const messages: Messages = {
     hu: "Narancs",
     de: "Orange",
   },
+  "Žltá": {
+    en: "Yellow",
+    hu: "Sárga",
+    de: "Gelb",
+  },
   "nezáleží vám na farbe": {
     en: "colour doesn't matter to you",
     hu: "nem számít Önnek a szín",

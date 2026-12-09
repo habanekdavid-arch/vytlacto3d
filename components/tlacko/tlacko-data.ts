@@ -233,9 +233,9 @@ export const INTENTS: TlackoIntent[] = [
   },
   {
     id: "farby",
-    keywords: ["farba", "farby", "farbu", "farieb", "cierna", "biela", "cervena", "modra", "zelena", "siva", "fialova", "oranzova", "viacfarebn", "farebn"],
+    keywords: ["farba", "farby", "farbu", "farieb", "cierna", "biela", "cervena", "modra", "zelena", "siva", "fialova", "oranzova", "zlta", "viacfarebn", "farebn"],
     answer:
-      "Farby: čierna, biela, sivá, červená, modrá, zelená, fialová a oranžová (PLA, PETG, ABS). PA6-CF tlačíme len v čiernej. Viacfarebná tlač (aspoň dve farby na jednom modeli) je len z PLA a stojí navyše 10 € bez DPH za položku. Ak vám na farbe nezáleží, zaškrtnite to a ušetríte 1 €. Skutočná dostupnosť farby závisí od skladových zásob.",
+      "Farby: čierna, biela, sivá, červená, modrá, zelená, fialová, oranžová a žltá (PLA, PETG, ABS). PA6-CF tlačíme len v čiernej. Viacfarebná tlač (aspoň dve farby na jednom modeli) je len z PLA a stojí navyše 10 € bez DPH za položku. Ak vám na farbe nezáleží, zaškrtnite to a ušetríte 1 €. Skutočná dostupnosť farby závisí od skladových zásob.",
     actions: [toCalc],
   },
   {
