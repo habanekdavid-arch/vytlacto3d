@@ -82,6 +82,20 @@ export function withSubjectPrefix<T>(prefix: string, fn: () => Promise<T>): Prom
   return subjectPrefixStore.run(prefix, fn);
 }
 
+/** Zachytená (neodoslaná) správa — náhľady mailov v administrácii. */
+export type CapturedMail = { to: string; subject: string; html: string; replyTo?: string; attachments: string[] };
+const captureStore = new AsyncLocalStorage<CapturedMail[]>();
+
+/**
+ * Spustí `fn` tak, že nič sa NEODOŠLE — každá správa sa len zachytí a vráti.
+ * Slúži na náhľady šablón v administrácii (rovnaké šablóny ako ostré maily).
+ */
+export async function captureMails(fn: () => Promise<unknown>): Promise<CapturedMail[]> {
+  const captured: CapturedMail[] = [];
+  await captureStore.run(captured, fn);
+  return captured;
+}
+
 /**
  * Odošle mail cez Microsoft 365. Pri dočasnom výpadku spojenia to skúsi
  * ešte dvakrát. Vracia nodemailer info doplnené o použitý transport.
@@ -89,6 +103,18 @@ export function withSubjectPrefix<T>(prefix: string, fn: () => Promise<T>): Prom
 export async function sendMail(
   options: SendMailOptions
 ): Promise<SentMessageInfo & { transport: "primary" | "fallback" }> {
+  const captured = captureStore.getStore();
+  if (captured) {
+    const addr = (v: unknown) => (Array.isArray(v) ? v.map(String).join(", ") : typeof v === "string" ? v : v ? JSON.stringify(v) : "");
+    captured.push({
+      to: addr(options.to),
+      subject: typeof options.subject === "string" ? options.subject : "",
+      html: typeof options.html === "string" ? options.html : String(options.text ?? ""),
+      replyTo: options.replyTo ? addr(options.replyTo) : undefined,
+      attachments: (options.attachments ?? []).map((a) => String(a.filename ?? "príloha")),
+    });
+    return Object.assign({} as SentMessageInfo, { transport: "primary" as const });
+  }
   const prefix = subjectPrefixStore.getStore();
   const message: SendMailOptions = {
     ...options,
@@ -121,7 +147,8 @@ export async function sendMail(
 
 /** Sú nastavené prihlasovacie údaje pre SMTP? Bez nich nemá zmysel odosielať. */
 export function hasMailCredentials() {
-  return Boolean(user && pass);
+  // Pri náhľade sa nič neodosiela — šablóna sa má vyrenderovať aj bez prístupov.
+  return Boolean(user && pass) || Boolean(captureStore.getStore());
 }
 
 /**

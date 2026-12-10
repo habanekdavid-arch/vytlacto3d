@@ -246,6 +246,7 @@ export default function AdminOrdersClient({
             <a href="/admin/produkty" className={navLink}>Produkty</a>
             <a href="/admin/ucty" className={navLink}>Účty</a>
             <a href="/admin/cms" className={navLink}>CMS</a>
+            <a href="/admin/emaily" className={navLink}>E-maily</a>
             {/* Testovacie nástroje — netreba ich na očiach každý deň. */}
             <details className="relative">
               <summary className={`${navLink} cursor-pointer list-none select-none`}>Nástroje ▾</summary>
