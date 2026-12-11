@@ -15,8 +15,12 @@ export type ModelPart = {
   triangles: number;
 };
 
-/** Nad týmto počtom trojuholníkov by delenie zbytočne zdržalo náhľad. */
-export const MAX_SPLIT_TRIANGLES = 400_000;
+/**
+ * Nad týmto počtom trojuholníkov by delenie zbytočne zdržalo náhľad. Detailné
+ * modely (viac objektov z Bambu Studia exportovaných do jedného STL) majú
+ * ľahko cez milión — delenie 1 M trojuholníkov trvá okolo sekundy.
+ */
+export const MAX_SPLIT_TRIANGLES = 2_500_000;
 /** Viac samostatných kúskov = rozpadnutá sieť, nie objekty na podložke. */
 const MAX_RAW_COMPONENTS = 5_000;
 
@@ -26,21 +30,34 @@ export function splitIntoParts(source: THREE.BufferGeometry, maxParts: number): 
   const triCount = Math.floor(pos.count / 3);
   if (triCount === 0 || triCount > MAX_SPLIT_TRIANGLES) return null;
 
-  // Zlúčenie vrcholov podľa polohy (mriežka 1 µm).
-  const ids = new Map<string, number>();
+  // Zlúčenie vrcholov podľa polohy (mriežka 1 µm) — hašovacia tabuľka nad
+  // celými číslami; reťazcové kľúče by pri miliónoch vrcholov trvali sekundy.
   const vertexId = new Int32Array(pos.count);
+  let cap = 1;
+  while (cap < pos.count * 2) cap <<= 1;
+  const mask = cap - 1;
+  const slots = new Int32Array(cap).fill(-1);
+  const qx = new Int32Array(pos.count), qy = new Int32Array(pos.count), qz = new Int32Array(pos.count);
+  let unique = 0;
   for (let i = 0; i < pos.count; i++) {
-    const key = `${Math.round(pos.getX(i) * 1000)},${Math.round(pos.getY(i) * 1000)},${Math.round(pos.getZ(i) * 1000)}`;
-    let id = ids.get(key);
-    if (id === undefined) {
-      id = ids.size;
-      ids.set(key, id);
+    const x = Math.round(pos.getX(i) * 1000), y = Math.round(pos.getY(i) * 1000), z = Math.round(pos.getZ(i) * 1000);
+    let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) & mask;
+    let id = -1;
+    while (slots[h] !== -1) {
+      const s = slots[h];
+      if (qx[s] === x && qy[s] === y && qz[s] === z) { id = s; break; }
+      h = (h + 1) & mask;
+    }
+    if (id === -1) {
+      id = unique++;
+      qx[id] = x; qy[id] = y; qz[id] = z;
+      slots[h] = id;
     }
     vertexId[i] = id;
   }
 
   // Union-find nad vrcholmi.
-  const parent = new Int32Array(ids.size);
+  const parent = new Int32Array(unique);
   for (let i = 0; i < parent.length; i++) parent[i] = i;
   const find = (a: number): number => {
     while (parent[a] !== a) {

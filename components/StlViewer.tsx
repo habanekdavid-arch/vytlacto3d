@@ -130,13 +130,23 @@ export default function StlViewer({
     if (flashTimer.current) clearTimeout(flashTimer.current);
   }, []);
 
+  // Objekty z viacerých častí (napr. artikulovaný drak z článkov): časti,
+  // ktorých obalové kvádre sa dotýkajú, tvoria jeden objekt — dá sa zafarbiť naraz.
+  const [objectOf, setObjectOf] = useState<number[]>([]);
+  const [wholeObject, setWholeObject] = useState(false);
+  const hasMultiPartObjects = objectOf.length > 0 && new Set(objectOf).size < objectOf.length;
+
   // Klik na časť — vždy s aktuálnymi farbami a štetcom.
   const paintPartRef = useRef<(index: number) => void>(() => {});
   paintPartRef.current = (index: number) => {
     if (!onPartColorsChange || partCount < 2) return;
     const next = Array.from({ length: partCount }, (_, i) => partColors?.[i] || colorId);
-    if (next[index] === brush) return;
-    next[index] = brush;
+    const targets =
+      wholeObject && objectOf.length === partCount
+        ? next.map((_, i) => i).filter((i) => objectOf[i] === objectOf[index])
+        : [index];
+    if (targets.every((i) => next[i] === brush)) return;
+    for (const i of targets) next[i] = brush;
     if (distinctColors(next).length > MULTICOLOR_MAX_COLORS) {
       setNotice(t("Na jednom modeli môžu byť najviac {n} farby.", { n: MULTICOLOR_MAX_COLORS }));
       return;
@@ -407,6 +417,7 @@ export default function StlViewer({
                   return m;
                 });
                 setPartCount(parts.length);
+                setObjectOf(groupTouchingParts(parts.map((p) => p.geometry)));
                 setPartVolumes(parts.map((p) => p.volumeCm3));
                 onPartsDetectedRef.current?.(parts.map((p) => p.volumeCm3));
                 applyColorsRef.current();
@@ -604,6 +615,20 @@ export default function StlViewer({
             />
           ))}
         </div>
+        {hasMultiPartObjects && (
+          <label className="mt-2 flex cursor-pointer items-start gap-2 rounded-lg bg-neutral-100 px-2 py-1.5 font-semibold text-neutral-800">
+            <input
+              type="checkbox"
+              checked={wholeObject}
+              onChange={(e) => setWholeObject(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#FFAE00]"
+            />
+            <span>
+              {t("Farbiť celý objekt naraz")}
+              <span className="block font-normal text-neutral-500">{t("Napr. artikulovaný drak z článkov sa zafarbí jedným ťuknutím.")}</span>
+            </span>
+          </label>
+        )}
         <div className="mt-2 flex items-center justify-between">
           <span>
             {t("Použité farby")}: {Math.max(usedColors.length, 1)}/{MULTICOLOR_MAX_COLORS}
@@ -799,4 +824,23 @@ function BucketIcon() {
       <path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z" />
     </svg>
   );
+}
+
+/**
+ * Časti, ktorých obalové kvádre sa prekrývajú alebo dotýkajú (do 0,3 mm),
+ * patria k jednému objektu. Vráti číslo objektu pre každú časť.
+ */
+function groupTouchingParts(geometries: THREE.BufferGeometry[]): number[] {
+  const boxes = geometries.map((g) => {
+    if (!g.boundingBox) g.computeBoundingBox();
+    return g.boundingBox!.clone().expandByScalar(0.15);
+  });
+  const parent = boxes.map((_, i) => i);
+  const find = (a: number): number => (parent[a] === a ? a : (parent[a] = find(parent[a])));
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      if (boxes[i].intersectsBox(boxes[j])) parent[find(i)] = find(j);
+    }
+  }
+  return boxes.map((_, i) => find(i));
 }

@@ -1553,6 +1553,16 @@ const messages: Messages = {
     hu: "A modell egyetlen test, itt nem bontható részekre. A beállításokban a „Szín” résznél kattintson a „Több színt szeretnék egy darabon” gombra — kiválasztja a színeket, és leírja, mi milyen színű legyen.",
     de: "Das Modell ist ein einziger Körper und lässt sich hier nicht in Teile zerlegen. Klicken Sie in den Einstellungen unter „Farbe“ auf „Ich möchte mehrere Farben auf einem Teil“ — wählen Sie die Farben und beschreiben Sie, was welche Farbe haben soll.",
   },
+  "Farbiť celý objekt naraz": {
+    en: "Colour the whole object at once",
+    hu: "Az egész objektum színezése egyszerre",
+    de: "Ganzes Objekt auf einmal einfärben",
+  },
+  "Napr. artikulovaný drak z článkov sa zafarbí jedným ťuknutím.": {
+    en: "E.g. an articulated dragon made of segments is coloured with one tap.",
+    hu: "Pl. a szegmensekből álló mozgatható sárkány egy koppintással kiszíneződik.",
+    de: "Z. B. wird ein beweglicher Drache aus Gliedern mit einem Tippen eingefärbt.",
+  },
 };
 
 export default messages;
