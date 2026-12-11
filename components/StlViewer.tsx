@@ -665,7 +665,9 @@ export default function StlViewer({
       </>
     ) : (
       <p className="mt-1 leading-relaxed">
-        {multicolorBlockedReason ?? t("Viacfarebnú tlač robíme len z PLA.")}
+        {partCount < 2 && multicolorAllowed
+          ? t("Model je jedno teleso, na časti sa tu rozdeliť nedá. V nastaveniach v časti „Farba“ kliknite na „Chcem viac farieb na jednom diele“ — vyberiete farby a popíšete, čo má byť akej farby.")
+          : multicolorBlockedReason ?? t("Viacfarebnú tlač robíme len z PLA.")}
       </p>
     )}
     </>
@@ -708,7 +710,7 @@ export default function StlViewer({
           </div>
         )}
 
-        {onPartColorsChange && partCount >= 2 && !loading && !error && (
+        {onPartColorsChange && partCount >= 1 && !loading && !error && (
           <div className="absolute right-3 top-3 z-10 flex flex-col items-end gap-2">
             <button
               type="button"
@@ -725,7 +727,10 @@ export default function StlViewer({
             </button>
 
             {paintOpen && (
-              <div className="hidden w-60 rounded-2xl bg-white/95 p-3 text-xs text-neutral-600 shadow-lg backdrop-blur sm:block">
+              <div
+                className="hidden w-60 overflow-y-auto rounded-2xl bg-white/95 p-3 text-xs text-neutral-600 shadow-lg backdrop-blur sm:block"
+                style={{ maxHeight: height - 70 }}
+              >
                 {paintPanel}
               </div>
             )}
@@ -734,7 +739,7 @@ export default function StlViewer({
       </div>
 
       {/* Na mobile by panel cez náhľad zakryl celý model — ukážeme ho pod ním. */}
-      {paintOpen && onPartColorsChange && partCount >= 2 && !loading && !error && (
+      {paintOpen && onPartColorsChange && partCount >= 1 && !loading && !error && (
         <div className="mt-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-600 sm:hidden">
           {paintPanel}
         </div>

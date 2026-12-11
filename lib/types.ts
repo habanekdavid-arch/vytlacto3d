@@ -24,6 +24,12 @@ export type CartItemConfig = {
    * lib/model-parts — od najväčšej časti). Chýba = jedna farba `color`.
    */
   partColors?: string[];
+  /**
+   * Viacfarebná tlač bez farieb častí (jedno teleso): zvolené farby a popis
+   * zákazníka, čo má byť akej farby (lib/multicolor).
+   */
+  manualColors?: string[];
+  colorNote?: string;
   /** Model vygenerovaný AI: z akého výkresu/obrázka (Blob URL) alebo popisu vznikol. */
   sourceDrawingUrl?: string;
   sourceDescription?: string;

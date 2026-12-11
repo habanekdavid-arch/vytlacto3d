@@ -62,8 +62,25 @@ export function multicolorParts(config: unknown): string[] | null {
   return parts.map(String);
 }
 
+/** Farby podľa popisu zákazníka (jedno teleso), inak null. */
+export function manualColors(config: unknown): string[] | null {
+  if (multicolorParts(config)) return null;
+  const list = (config as { manualColors?: unknown } | null)?.manualColors;
+  if (!Array.isArray(list) || new Set(list).size < 2) return null;
+  return Array.from(new Set(list.map(String)));
+}
+
+/** Pre výrobu: popis zákazníka, čo má byť akej farby. */
+export function colorNoteLabel(config: unknown): string | null {
+  if (!manualColors(config)) return null;
+  const note = (config as { colorNote?: unknown } | null)?.colorNote;
+  return typeof note === "string" && note.trim() ? note.trim() : null;
+}
+
 /** „Viacfarebná: Červená, Modrá“ alebo popisok jednej farby. */
 export function colorSummary(config: unknown, fallback = "—"): string {
+  const manual = manualColors(config);
+  if (manual) return `Viacfarebná: ${manual.map((c) => colorLabel(c)).join(", ")}`;
   const parts = multicolorParts(config);
   if (!parts) return colorLabel((config as { color?: unknown } | null)?.color, fallback);
   return `Viacfarebná: ${Array.from(new Set(parts)).map((c) => colorLabel(c)).join(", ")}`;

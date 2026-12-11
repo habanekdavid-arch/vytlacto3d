@@ -52,3 +52,51 @@ export function validatePartColors(
   }
   return null;
 }
+
+// ── Jedno teleso: farby podľa popisu zákazníka ─────────────────────────────
+// Model, ktorý sa nedá rozdeliť na časti (alebo zákazník chce farby aj v rámci
+// jednej časti): zákazník vyberie 2–4 farby a popíše, čo má byť akej farby.
+// Farby priradíme plochám pri príprave tlače (viacfarebná tlačiareň).
+
+export const COLOR_NOTE_MIN_CHARS = 5;
+export const COLOR_NOTE_MAX_CHARS = 500;
+
+type MulticolorConfig = { partColors?: unknown; manualColors?: unknown } | null | undefined;
+
+function stringList(v: unknown): string[] | null {
+  return Array.isArray(v) && v.every((c) => typeof c === "string") ? (v as string[]) : null;
+}
+
+/** Viacfarebná položka — farby častí z 3D náhľadu alebo farby podľa popisu. */
+export function itemIsMulticolor(config: MulticolorConfig): boolean {
+  return isMulticolor(stringList(config?.partColors)) || isMulticolor(stringList(config?.manualColors));
+}
+
+/** Farby podľa popisu (nie farby častí), inak null. */
+export function manualColorsOf(config: MulticolorConfig): string[] | null {
+  if (isMulticolor(stringList(config?.partColors))) return null;
+  const list = stringList(config?.manualColors);
+  return list && isMulticolor(list) ? distinctColors(list) : null;
+}
+
+/** Kontrola farieb podľa popisu na serveri. Vráti chybovú hlášku alebo null. */
+export function validateManualColors(
+  material: string,
+  manualColors: unknown,
+  colorNote: unknown,
+  knownColors: Record<string, unknown>
+): string | null {
+  if (manualColors === undefined || manualColors === null) return null;
+  const list = stringList(manualColors);
+  if (!list || list.length > MULTICOLOR_MAX_COLORS * 2) return "Neplatné farby modelu.";
+  if (list.some((c) => !(c in knownColors))) return "Neplatná farba modelu.";
+  if (!isMulticolor(list)) return null;
+  if (!multicolorAllowedFor(material)) return "Viacfarebnú tlač robíme len z PLA.";
+  if (distinctColors(list).length > MULTICOLOR_MAX_COLORS) {
+    return `Na jednom modeli môžu byť najviac ${MULTICOLOR_MAX_COLORS} farby.`;
+  }
+  const note = typeof colorNote === "string" ? colorNote.trim() : "";
+  if (note.length < COLOR_NOTE_MIN_CHARS) return "Popíšte, ktorá časť modelu má byť akej farby.";
+  if (note.length > COLOR_NOTE_MAX_CHARS) return `Popis farieb môže mať najviac ${COLOR_NOTE_MAX_CHARS} znakov.`;
+  return null;
+}
