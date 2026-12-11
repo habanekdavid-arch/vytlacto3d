@@ -16,7 +16,7 @@ import InstagramFeed from "@/components/InstagramFeed";
 import FloatingCta from "@/components/FloatingCta";
 import ModelSummaryBar from "@/components/ModelSummaryBar";
 import { CartItem, CartItemConfig, CartItemPricing } from "@/lib/types";
-import { isMulticolor, multicolorAllowedFor } from "@/lib/multicolor";
+import { itemIsMulticolor, multicolorAllowedFor } from "@/lib/multicolor";
 import { formatPriceWithVat, formatEur, addVat } from "@/lib/vat";
 import { SHIPPING_RATES } from "@/lib/shipping";
 import { useCartUi } from "@/lib/cart-ui-context";
@@ -979,7 +979,7 @@ export default function Home() {
                     <div className="min-w-0">
                       <div className="max-w-[120px] truncate text-xs font-semibold text-neutral-900">{item.fileName}</div>
                       <div className="text-[10px] text-neutral-500">
-                        {item.config.material}{isMulticolor(item.config.partColors) ? ` · ${t("viacfarebne")}` : ""}{item.pricing ? ` · ${formatEur(addVat(item.pricing.total))}` : " · …"}
+                        {item.config.material}{itemIsMulticolor(item.config) ? ` · ${t("viacfarebne")}` : ""}{item.pricing ? ` · ${formatEur(addVat(item.pricing.total))}` : " · …"}
                       </div>
                     </div>
                     <span

@@ -5,7 +5,16 @@ import ColorPalette, { COLOR_LABELS } from "@/components/ColorPalette";
 import { formatEur, addVat, vatAmount } from "@/lib/vat";
 import { allowedColors, scaledGeometry } from "@/lib/pricing";
 import { getColor } from "@/components/StlViewer";
-import { MULTICOLOR_COLORS, MULTICOLOR_FEE_EUR, distinctColors, isMulticolor, multicolorAllowedFor } from "@/lib/multicolor";
+import {
+  COLOR_NOTE_MAX_CHARS,
+  COLOR_NOTE_MIN_CHARS,
+  MULTICOLOR_COLORS,
+  MULTICOLOR_FEE_EUR,
+  MULTICOLOR_MAX_COLORS,
+  distinctColors,
+  isMulticolor,
+  multicolorAllowedFor,
+} from "@/lib/multicolor";
 import { useT } from "@/lib/i18n/client";
 import type { TFunction } from "@/lib/i18n/config";
 
@@ -51,6 +60,9 @@ export type ConfigState = {
   materialFlexible?: boolean;
   colorFlexible?: boolean;
   partColors?: string[];
+  /** Farby podľa popisu (lib/multicolor): farby a popis, čo má byť akej farby. */
+  manualColors?: string[];
+  colorNote?: string;
 };
 
 export default function Configurator({
@@ -89,7 +101,35 @@ export default function Configurator({
 
   // Viacfarebná tlač len z PLA; farby častí berieme vždy najnovšie, aby
   // neskoršia odpoveď na starší výpočet ceny neprepísala práve zafarbené časti.
-  const multicolor = isMulticolor(partColors) && multicolorAllowedFor(config.material);
+  const partsMulticolor = isMulticolor(partColors) && multicolorAllowedFor(config.material);
+  // Farby podľa popisu: len keď model nemá farby častí (napr. jedno teleso).
+  const manualMode = !partsMulticolor && config.manualColors !== undefined && multicolorAllowedFor(config.material);
+  const manualColors = manualMode ? distinctColors(config.manualColors) : [];
+  const multicolor = partsMulticolor || (manualMode && manualColors.length >= 2);
+  const [noteDraft, setNoteDraft] = useState(config.colorNote ?? "");
+  // Popis sa do položky zapíše až po chvíli bez písania — inak by sa cena
+  // prepočítavala pri každom písmene.
+  useEffect(() => {
+    if (noteDraft === (config.colorNote ?? "")) return;
+    const id = setTimeout(() => setConfig((c) => ({ ...c, colorNote: noteDraft })), 500);
+    return () => clearTimeout(id);
+  }, [noteDraft, config.colorNote]);
+  // Zafarbenie častí v 3D má prednosť pred farbami podľa popisu.
+  useEffect(() => {
+    if (partsMulticolor && config.manualColors !== undefined) {
+      setConfig((c) => ({ ...c, manualColors: undefined, colorNote: undefined }));
+    }
+  }, [partsMulticolor, config.manualColors]);
+  const toggleManualColor = (id: string) =>
+    setConfig((c) => {
+      const list = distinctColors(c.manualColors);
+      const next = list.includes(id)
+        ? list.filter((x) => x !== id)
+        : list.length < MULTICOLOR_MAX_COLORS
+          ? [...list, id]
+          : list;
+      return next.length ? { ...c, manualColors: next, color: next[0] } : c;
+    });
   const partColorsRef = useRef(partColors);
   useEffect(() => {
     partColorsRef.current = partColors;
@@ -165,7 +205,14 @@ export default function Configurator({
 
         setQuote(j);
         const latest = partColorsRef.current;
-        onQuote(j, { ...config, partColors: isMulticolor(latest) && multicolorAllowedFor(config.material) ? latest : undefined });
+        const latestParts = isMulticolor(latest) && multicolorAllowedFor(config.material) ? latest : undefined;
+        const manual = !latestParts && config.manualColors !== undefined && multicolorAllowedFor(config.material);
+        onQuote(j, {
+          ...config,
+          partColors: latestParts,
+          manualColors: manual ? config.manualColors : undefined,
+          colorNote: manual ? config.colorNote : undefined,
+        });
       })
       .catch(() => {
         if (!alive) return;
@@ -218,7 +265,8 @@ export default function Configurator({
                 // PA6-CF len v čiernej — inú farbu prepneme na prvú povolenú.
                 const allowed = allowedColors(material);
                 const color = allowed && !allowed.includes(c.color) ? allowed[0] : c.color;
-                return { ...c, material, color };
+                const manual = multicolorAllowedFor(material) ? {} : { manualColors: undefined, colorNote: undefined };
+                return { ...c, material, color, ...manual };
               });
               if (!multicolorAllowedFor(e.target.value) && partColors) onPartColorsChange?.(undefined);
             }}
@@ -313,7 +361,7 @@ export default function Configurator({
         </Field>
 
         <Field label={t("Farba")} hint={t("Reálna dostupnosť závisí od skladových zásob.")}>
-          {multicolor ? (
+          {partsMulticolor ? (
             <div className="rounded-2xl border border-[#FFAE00] bg-[#FFAE00]/10 px-4 py-3 text-xs text-neutral-700">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-extrabold text-neutral-900">{t("Viacfarebná tlač")}</span>
@@ -361,6 +409,75 @@ export default function Configurator({
                 {t("Zrušiť viacfarebnú tlač")}
               </button>
             </div>
+          ) : manualMode ? (
+            <div className="rounded-2xl border border-[#FFAE00] bg-[#FFAE00]/10 px-4 py-3 text-xs text-neutral-700">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-extrabold text-neutral-900">{t("Viacfarebná tlač podľa popisu")}</span>
+                <span className="rounded-full bg-black/5 px-2 py-0.5 text-[10px] font-bold text-neutral-700">
+                  +{formatEur(addVat(MULTICOLOR_FEE_EUR))}
+                </span>
+              </div>
+              <p className="mt-1 leading-relaxed">
+                {t("Vyberte 2 až {n} farby a popíšte, ktorá časť modelu má byť akej farby. Model vytlačíme na viacfarebnej tlačiarni.", { n: MULTICOLOR_MAX_COLORS })}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {MULTICOLOR_COLORS.map((id) => {
+                  const idx = manualColors.indexOf(id);
+                  const on = idx >= 0;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => toggleManualColor(id)}
+                      aria-pressed={on}
+                      aria-label={t(COLOR_LABELS[id] ?? id)}
+                      title={t(COLOR_LABELS[id] ?? id)}
+                      className={[
+                        "relative h-9 w-9 rounded-lg border transition",
+                        id === "white" ? "border-neutral-300" : "border-black/10",
+                        on ? "outline outline-2 outline-offset-1 outline-[#7C3AED]" : "opacity-80 hover:opacity-100",
+                      ].join(" ")}
+                      style={{ background: getColor(id) }}
+                    >
+                      {on && (
+                        <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#7C3AED] text-[9px] font-bold text-white">
+                          {idx + 1}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-2 text-[11px] text-neutral-500">
+                {t("Vybrané")}: {manualColors.map((id) => t(COLOR_LABELS[id] ?? id)).join(", ") || "—"} ({manualColors.length}/{MULTICOLOR_MAX_COLORS})
+              </div>
+              <textarea
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value.slice(0, COLOR_NOTE_MAX_CHARS))}
+                rows={3}
+                aria-label={t("Čo má byť akej farby?")}
+                placeholder={t("Napr. telo oranžové, oči a ústa čierne, stopka zelená.")}
+                className="mt-2 w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#FFAE00]"
+              />
+              {manualColors.length < 2 ? (
+                <p className="mt-1 font-semibold text-amber-700">{t("Vyberte aspoň 2 farby.")}</p>
+              ) : noteDraft.trim().length < COLOR_NOTE_MIN_CHARS ? (
+                <p className="mt-1 font-semibold text-amber-700">{t("Doplňte, ktorá časť má byť akej farby — bez popisu objednávku neodošleme.")}</p>
+              ) : null}
+              <p className="mt-2 leading-relaxed text-neutral-500">
+                {t("3D náhľad ukazuje model v prvej farbe. Ak sa model dá rozdeliť na časti, môžete ich zafarbiť aj priamo v 3D náhľade cez „Viac farieb“.")}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfig((c) => ({ ...c, manualColors: undefined, colorNote: undefined }));
+                  setNoteDraft("");
+                }}
+                className="mt-2 font-bold text-neutral-900 underline decoration-[#FFAE00] decoration-2 underline-offset-4"
+              >
+                {t("Zrušiť — jedna farba")}
+              </button>
+            </div>
           ) : (
             <>
             <ColorPalette
@@ -393,6 +510,19 @@ export default function Configurator({
                 setConfig((c) => ({ ...c, colorFlexible: checked }))
               }
             />
+
+            {!config.colorFlexible && multicolorAllowedFor(config.material) && (
+              <button
+                type="button"
+                onClick={() => setConfig((c) => ({ ...c, manualColors: [c.color] }))}
+                className="mt-3 w-full rounded-2xl border border-dashed border-neutral-300 px-3 py-2.5 text-left text-xs font-semibold text-neutral-700 transition hover:border-[#FFAE00] hover:bg-[#FFAE00]/5"
+              >
+                {t("+ Chcem viac farieb na jednom diele")}
+                <span className="mt-0.5 block font-normal text-neutral-500">
+                  {t("Vyberiete farby a popíšete, čo má byť akej farby — vytlačíme na viacfarebnej tlačiarni.")}
+                </span>
+              </button>
+            )}
             </>
           )}
         </Field>
@@ -457,7 +587,7 @@ export default function Configurator({
                   <>
                     <PriceLine
                       label={t("Viacfarebná tlač")}
-                      hint={t("{n} farby na modeli", { n: usedColors.length })}
+                      hint={t("{n} farby na modeli", { n: partsMulticolor ? usedColors.length : manualColors.length })}
                       value={`+${formatEur(addVat(quote.multicolorFee ?? 0))}`}
                     />
                     <div className="my-1 border-t border-neutral-200" />

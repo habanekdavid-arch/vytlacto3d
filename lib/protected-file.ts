@@ -41,6 +41,8 @@ export type ProtectedConfig = {
   materialFlexible?: boolean;
   colorFlexible?: boolean;
   partColors?: string[];
+  manualColors?: string[];
+  colorNote?: string;
 };
 
 /** Prepustí len známe kľúče so správnym typom (obsah .v3d nie je dôveryhodný vstup). */
@@ -62,6 +64,10 @@ export function sanitizeConfig(raw: unknown): ProtectedConfig | undefined {
   if (Array.isArray(r.partColors) && r.partColors.length <= 64 && r.partColors.every((c) => str(c))) {
     out.partColors = r.partColors as string[];
   }
+  if (Array.isArray(r.manualColors) && r.manualColors.length <= 8 && r.manualColors.every((c) => str(c))) {
+    out.manualColors = r.manualColors as string[];
+  }
+  if (typeof r.colorNote === "string") out.colorNote = r.colorNote.slice(0, 500);
   return Object.keys(out).length ? out : undefined;
 }
 

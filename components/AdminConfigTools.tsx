@@ -23,7 +23,9 @@ function summary(it: CartItem) {
     ? "farba nezáleží"
     : isMulticolor(c.partColors)
       ? `viacfarebne (${(c.partColors ?? []).map((x) => colorLabel(x)).join(", ")})`
-      : colorLabel(c.color);
+      : isMulticolor(c.manualColors)
+        ? `viacfarebne podľa popisu (${(c.manualColors ?? []).map((x) => colorLabel(x)).join(", ")})`
+        : colorLabel(c.color);
   return [materialLabel(c.material), qualityLabel(c.quality), color, `výplň ${c.infillPct} %`, `mierka ${c.scalePct} %`, `${c.quantity} ks`].join(" · ");
 }
 
@@ -40,6 +42,7 @@ function exportedConfig(it: CartItem) {
     materialFlexible: Boolean(c.materialFlexible),
     colorFlexible: Boolean(c.colorFlexible),
     ...(isMulticolor(c.partColors) ? { partColors: c.partColors } : {}),
+    ...(!isMulticolor(c.partColors) && isMulticolor(c.manualColors) ? { manualColors: c.manualColors, colorNote: c.colorNote ?? "" } : {}),
   };
 }
 

@@ -1493,6 +1493,76 @@ const messages: Messages = {
   "Súbor STEP sa nepodarilo spracovať (načítanie zlyhalo). Skúste to znova alebo ho exportujte ako STL.": { en: "The STEP file could not be processed (loading failed). Try again or export it as STL.", hu: "A STEP fájlt nem sikerült feldolgozni (a betöltés sikertelen). Próbálja újra, vagy exportálja STL-ként.", de: "Die STEP-Datei konnte nicht verarbeitet werden (Laden fehlgeschlagen). Erneut versuchen oder als STL exportieren." },
   "Váš prehliadač nevie spracovať STEP. Skúste iný prehliadač alebo súbor exportujte ako STL.": { en: "Your browser cannot process STEP. Try another browser or export the file as STL.", hu: "A böngészője nem tudja feldolgozni a STEP fájlt. Próbáljon másik böngészőt, vagy exportálja STL-ként.", de: "Ihr Browser kann STEP nicht verarbeiten. Anderen Browser verwenden oder als STL exportieren." },
   "Telefón *": { en: "Phone *", hu: "Telefon *", de: "Telefon *" },
+  "+ Chcem viac farieb na jednom diele": {
+    en: "+ I want several colours on one piece",
+    hu: "+ Több színt szeretnék egy darabon",
+    de: "+ Ich möchte mehrere Farben auf einem Teil",
+  },
+  "Vyberiete farby a popíšete, čo má byť akej farby — vytlačíme na viacfarebnej tlačiarni.": {
+    en: "Pick the colours and describe what should be which colour — we print it on a multicolour printer.",
+    hu: "Válassza ki a színeket, és írja le, mi milyen színű legyen — többszínű nyomtatón nyomtatjuk.",
+    de: "Wählen Sie die Farben und beschreiben Sie, was welche Farbe haben soll — wir drucken auf einem Mehrfarbdrucker.",
+  },
+  "Viacfarebná tlač podľa popisu": {
+    en: "Multicolour print by description",
+    hu: "Többszínű nyomtatás leírás alapján",
+    de: "Mehrfarbiger Druck nach Beschreibung",
+  },
+  "Vyberte 2 až {n} farby a popíšte, ktorá časť modelu má byť akej farby. Model vytlačíme na viacfarebnej tlačiarni.": {
+    en: "Pick 2 to {n} colours and describe which part of the model should be which colour. We print the model on a multicolour printer.",
+    hu: "Válasszon 2–{n} színt, és írja le, a modell melyik része milyen színű legyen. A modellt többszínű nyomtatón nyomtatjuk.",
+    de: "Wählen Sie 2 bis {n} Farben und beschreiben Sie, welcher Teil des Modells welche Farbe haben soll. Wir drucken das Modell auf einem Mehrfarbdrucker.",
+  },
+  "Vybrané": {
+    en: "Selected",
+    hu: "Kiválasztva",
+    de: "Ausgewählt",
+  },
+  "Čo má byť akej farby?": {
+    en: "What should be which colour?",
+    hu: "Mi milyen színű legyen?",
+    de: "Was soll welche Farbe haben?",
+  },
+  "Napr. telo oranžové, oči a ústa čierne, stopka zelená.": {
+    en: "E.g. body orange, eyes and mouth black, stem green.",
+    hu: "Pl. a test narancssárga, a szem és a száj fekete, a szár zöld.",
+    de: "Z. B. Körper orange, Augen und Mund schwarz, Stiel grün.",
+  },
+  "Vyberte aspoň 2 farby.": {
+    en: "Pick at least 2 colours.",
+    hu: "Válasszon legalább 2 színt.",
+    de: "Wählen Sie mindestens 2 Farben.",
+  },
+  "Doplňte, ktorá časť má byť akej farby — bez popisu objednávku neodošleme.": {
+    en: "Add which part should be which colour — we can't send the order without a description.",
+    hu: "Írja le, melyik rész milyen színű legyen — leírás nélkül a rendelést nem küldjük el.",
+    de: "Geben Sie an, welcher Teil welche Farbe haben soll — ohne Beschreibung können wir die Bestellung nicht absenden.",
+  },
+  "3D náhľad ukazuje model v prvej farbe. Ak sa model dá rozdeliť na časti, môžete ich zafarbiť aj priamo v 3D náhľade cez „Viac farieb“.": {
+    en: "The 3D preview shows the model in the first colour. If the model can be split into parts, you can also colour them directly in the 3D preview via “Multicolour”.",
+    hu: "A 3D előnézet a modellt az első színben mutatja. Ha a modell részekre bontható, azokat közvetlenül a 3D előnézetben is kiszínezheti a „Több szín” gombbal.",
+    de: "Die 3D-Vorschau zeigt das Modell in der ersten Farbe. Lässt sich das Modell in Teile zerlegen, können Sie diese auch direkt in der 3D-Vorschau über „Mehrfarbig“ einfärben.",
+  },
+  "Zrušiť — jedna farba": {
+    en: "Cancel — one colour",
+    hu: "Mégse — egy szín",
+    de: "Abbrechen — eine Farbe",
+  },
+  "Model je jedno teleso, na časti sa tu rozdeliť nedá. V nastaveniach v časti „Farba“ kliknite na „Chcem viac farieb na jednom diele“ — vyberiete farby a popíšete, čo má byť akej farby.": {
+    en: "The model is a single body, so it can't be split into parts here. In the settings under “Colour”, click “I want several colours on one piece” — pick the colours and describe what should be which colour.",
+    hu: "A modell egyetlen test, itt nem bontható részekre. A beállításokban a „Szín” résznél kattintson a „Több színt szeretnék egy darabon” gombra — kiválasztja a színeket, és leírja, mi milyen színű legyen.",
+    de: "Das Modell ist ein einziger Körper und lässt sich hier nicht in Teile zerlegen. Klicken Sie in den Einstellungen unter „Farbe“ auf „Ich möchte mehrere Farben auf einem Teil“ — wählen Sie die Farben und beschreiben Sie, was welche Farbe haben soll.",
+  },
+  "Farbiť celý objekt naraz": {
+    en: "Colour the whole object at once",
+    hu: "Az egész objektum színezése egyszerre",
+    de: "Ganzes Objekt auf einmal einfärben",
+  },
+  "Napr. artikulovaný drak z článkov sa zafarbí jedným ťuknutím.": {
+    en: "E.g. an articulated dragon made of segments is coloured with one tap.",
+    hu: "Pl. a szegmensekből álló mozgatható sárkány egy koppintással kiszíneződik.",
+    de: "Z. B. wird ein beweglicher Drache aus Gliedern mit einem Tippen eingefärbt.",
+  },
 };
 
 export default messages;

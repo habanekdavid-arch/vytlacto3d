@@ -32,6 +32,7 @@ import {
   materialLabel,
   multicolorParts,
   partColorsLabel,
+  colorNoteLabel,
   qualityLabel,
 } from "@/lib/print-options";
 
@@ -406,6 +407,7 @@ export default async function AdminOrderDetailPage({
                       <InfoCard label="Kvalita" value={qualityLabel(ic.quality)} />
                       <InfoCard label="Farba" value={ic.colorFlexible ? `${colorLabel(ic.color)} · nezáleží` : colorSummary(ic)} />
                       {partColorsLabel(ic) && <InfoCard label="Farby častí (od najväčšej)" value={partColorsLabel(ic)!} />}
+                      {colorNoteLabel(ic) && <InfoCard label="Farby podľa popisu zákazníka" value={colorNoteLabel(ic)!} />}
                       <InfoCard label="Počet ks" value={String(ic.quantity ?? "—")} />
                       <InfoCard label="Infill" value={ic.infillPct !== undefined ? `${ic.infillPct}%` : "—"} />
                       <InfoCard label="Mierka" value={ic.scalePct !== undefined ? `${ic.scalePct}%` : "—"} />
@@ -456,6 +458,7 @@ export default async function AdminOrderDetailPage({
             {config.materialFlexible && <InfoCard label="Materiál — flexibilita" value="Zákazníkovi nezáleží na materiáli" />}
             {config.colorFlexible && <InfoCard label="Farba — flexibilita" value="Zákazníkovi nezáleží na farbe" />}
             {partColorsLabel(config) && <InfoCard label="Viacfarebná tlač — farby častí (od najväčšej)" value={partColorsLabel(config)!} />}
+            {colorNoteLabel(config) && <InfoCard label="Viacfarebná tlač — farby podľa popisu zákazníka" value={colorNoteLabel(config)!} />}
           </Panel>
 
           <Panel title="Analýza modelu">

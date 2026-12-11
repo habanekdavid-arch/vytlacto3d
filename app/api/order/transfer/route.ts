@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { isColorAllowed, isMaterial, isQuality, quote, scaledGeometry } from "@/lib/pricing";
-import { isMulticolor, validatePartColors } from "@/lib/multicolor";
+import { isMulticolor, validatePartColors, itemIsMulticolor, manualColorsOf, validateManualColors } from "@/lib/multicolor";
 import { modelFeeForFileKey } from "@/content/produkty";
 import { drawingFeeForFileKey } from "@/lib/drawing-model";
 import { COLOR_LABELS } from "@/lib/print-options";
@@ -23,7 +23,7 @@ type RawItem = {
   fileName: string;
   fileSize?: number;
   analysis: { volumeCm3: number; dimsXmm?: number; dimsYmm?: number; dimsZmm?: number; surfaceAreaCm2?: number; supportCm3?: number; printHeightMm?: number };
-  config: { material: string; quality: string; infillPct?: number; quantity?: number; scalePct?: number; color?: string; materialFlexible?: boolean; colorFlexible?: boolean; partColors?: string[] };
+  config: { material: string; quality: string; infillPct?: number; quantity?: number; scalePct?: number; color?: string; materialFlexible?: boolean; colorFlexible?: boolean; partColors?: string[]; manualColors?: string[]; colorNote?: string };
 };
 
 export async function POST(req: NextRequest) {
@@ -126,8 +126,22 @@ export async function POST(req: NextRequest) {
       if (partColorsError) {
         return NextResponse.json({ error: `${partColorsError} (${item.fileName})` }, { status: 400 });
       }
-      const multicolor = isMulticolor(item.config.partColors);
-      if (!multicolor) delete item.config.partColors;
+      const manualError = validateManualColors(item.config.material, item.config.manualColors, item.config.colorNote, COLOR_LABELS);
+      if (manualError) {
+        return NextResponse.json({ error: `${manualError} (${item.fileName})` }, { status: 400 });
+      }
+      if (!isMulticolor(item.config.partColors)) delete item.config.partColors;
+      // Farby podľa popisu len bez farieb častí (napr. jedno teleso); inak ich zahodíme.
+      const manual = manualColorsOf(item.config);
+      if (manual) {
+        item.config.manualColors = manual;
+        item.config.colorNote = String(item.config.colorNote ?? "").trim();
+        item.config.color = manual[0];
+      } else {
+        delete item.config.manualColors;
+        delete item.config.colorNote;
+      }
+      const multicolor = itemIsMulticolor(item.config);
       const materialFlexible = Boolean(item.config.materialFlexible);
       const colorFlexible = !multicolor && Boolean(item.config.colorFlexible);
 
