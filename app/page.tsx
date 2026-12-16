@@ -510,6 +510,56 @@ export default function Home() {
     }
   }
 
+  // Prepínač nahratých modelov — nad 3D náhľadom, aby bol po ruke aj na mobile.
+  const modelChips = (
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {cartItems.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveItemId(item.id)}
+                    className={[
+                      "group flex-none flex items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left transition-all",
+                      activeItemId === item.id
+                        ? "border-[#FFAE00] bg-[#FFAE00]/10"
+                        : "border-neutral-200 bg-white hover:border-neutral-300",
+                    ].join(" ")}
+                  >
+                    <span className={[
+                      "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                      activeItemId === item.id ? "bg-[#FFAE00] text-black" : "bg-neutral-200 text-neutral-600",
+                    ].join(" ")}>{idx + 1}</span>
+                    <div className="min-w-0">
+                      <div className="max-w-[120px] truncate text-xs font-semibold text-neutral-900">{item.fileName}</div>
+                      <div className="text-[10px] text-neutral-500">
+                        {item.config.material}{itemIsMulticolor(item.config) ? ` · ${t("viacfarebne")}` : ""}{item.pricing ? ` · ${formatEur(addVat(item.pricing.total))}` : " · …"}
+                      </div>
+                    </div>
+                    <span
+                      role="button"
+                      onClick={(e) => { e.stopPropagation(); removeItem(item.id); }}
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-neutral-300 transition hover:bg-red-50 hover:text-red-500"
+                    >
+                      <svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                        <line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/>
+                      </svg>
+                    </span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  data-tlacko="add-model"
+                  onClick={() => { uploadBoxRef.current?.triggerOpen(); setActiveItemId(null); }}
+                  className="flex-none flex items-center gap-1.5 rounded-2xl border-2 border-dashed border-neutral-300 bg-neutral-50 px-3 py-2 text-xs font-semibold text-neutral-500 transition hover:border-[#FFAE00] hover:bg-[#FFAE00]/5 hover:text-neutral-900"
+                >
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                    <line x1="6" y1="1" x2="6" y2="11"/><line x1="1" y1="6" x2="11" y2="6"/>
+                  </svg>
+                  {t("Pridať")}
+                </button>
+              </div>
+  );
+
   return (
     <div className="min-h-screen bg-white text-neutral-900">
       <FloatingCta />
@@ -957,55 +1007,8 @@ export default function Home() {
             {/* Len pre administrátorov: každý model ako .v3d aj s nastavením. */}
             <AdminConfigTools cartItems={cartItems} />
 
-            {/* Model switcher chips — visible when cart has items */}
-            {cartItems.length > 0 && (
-              <div className="flex gap-2 overflow-x-auto pb-1">
-                {cartItems.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveItemId(item.id)}
-                    className={[
-                      "group flex-none flex items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left transition-all",
-                      activeItemId === item.id
-                        ? "border-[#FFAE00] bg-[#FFAE00]/10"
-                        : "border-neutral-200 bg-white hover:border-neutral-300",
-                    ].join(" ")}
-                  >
-                    <span className={[
-                      "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                      activeItemId === item.id ? "bg-[#FFAE00] text-black" : "bg-neutral-200 text-neutral-600",
-                    ].join(" ")}>{idx + 1}</span>
-                    <div className="min-w-0">
-                      <div className="max-w-[120px] truncate text-xs font-semibold text-neutral-900">{item.fileName}</div>
-                      <div className="text-[10px] text-neutral-500">
-                        {item.config.material}{itemIsMulticolor(item.config) ? ` · ${t("viacfarebne")}` : ""}{item.pricing ? ` · ${formatEur(addVat(item.pricing.total))}` : " · …"}
-                      </div>
-                    </div>
-                    <span
-                      role="button"
-                      onClick={(e) => { e.stopPropagation(); removeItem(item.id); }}
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-neutral-300 transition hover:bg-red-50 hover:text-red-500"
-                    >
-                      <svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                        <line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/>
-                      </svg>
-                    </span>
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  data-tlacko="add-model"
-                  onClick={() => { uploadBoxRef.current?.triggerOpen(); setActiveItemId(null); }}
-                  className="flex-none flex items-center gap-1.5 rounded-2xl border-2 border-dashed border-neutral-300 bg-neutral-50 px-3 py-2 text-xs font-semibold text-neutral-500 transition hover:border-[#FFAE00] hover:bg-[#FFAE00]/5 hover:text-neutral-900"
-                >
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                    <line x1="6" y1="1" x2="6" y2="11"/><line x1="1" y1="6" x2="11" y2="6"/>
-                  </svg>
-                  {t("Pridať")}
-                </button>
-              </div>
-            )}
+            {/* Prepínač modelov — kým nie je vybraný žiadny (napr. pri pridávaní ďalšieho). */}
+            {cartItems.length > 0 && !activeItem && modelChips}
 
             {/* Upload box — always mounted (so its SVG-thickness state
                 survives), only the dropzone itself hides once an item
@@ -1071,6 +1074,7 @@ export default function Home() {
                       <div className="text-lg font-extrabold">{t("3D náhľad")}</div>
                     </div>
                   </div>
+                  <div className="mb-3">{modelChips}</div>
                   <div className="relative">
                     <StlViewer
                       key={`${activeItem.fileKey}-${activeItem.config.scalePct}`}
