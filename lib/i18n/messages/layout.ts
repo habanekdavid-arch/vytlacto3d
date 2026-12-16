@@ -405,6 +405,26 @@ const messages: Messages = {
     hu: "Az akció alatt a kedvezőbb akciós kedvezmény érvényes. A kupont tartsa meg a következő vásárlásra.",
     de: "Während der Aktion gilt der günstigere Aktionsrabatt. Heben Sie den Gutschein für die nächste Bestellung auf.",
   },
+  "Oznam o sviatkoch": {
+    en: "Holiday notice",
+    hu: "Ünnepi tájékoztatás",
+    de: "Hinweis zu den Feiertagen",
+  },
+  "Od {from} do {to}": {
+    en: "From {from} to {to}",
+    hu: "{from} és {to} között",
+    de: "Vom {from} bis {to}",
+  },
+  "objednávky prijímame, ich výroba však začne až v novom roku.": {
+    en: "we accept orders, but production will start in the new year.",
+    hu: "fogadjuk a rendeléseket, de a gyártás csak az új évben kezdődik.",
+    de: "nehmen wir Bestellungen an, die Produktion beginnt jedoch erst im neuen Jahr.",
+  },
+  "Ďakujeme za pochopenie a prajeme krásne sviatky!": {
+    en: "Thank you for your understanding and happy holidays!",
+    hu: "Köszönjük a megértést, és kellemes ünnepeket kívánunk!",
+    de: "Vielen Dank für Ihr Verständnis und schöne Feiertage!",
+  },
 };
 
 

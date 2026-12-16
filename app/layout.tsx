@@ -7,6 +7,8 @@ import Footer from "@/components/Footer";
 import Providers from "@/components/Providers";
 import FourFromFloatingButton from "@/components/FourFromFloatingButton";
 import PromoBar from "@/components/PromoBar";
+import HolidayNotice from "@/components/HolidayNotice";
+import { holidayNoticeActive } from "@/lib/holiday-notice";
 import { activePromo } from "@/lib/promo";
 import RegisterNudgePopup from "@/components/RegisterNudgePopup";
 import CompleteProfilePopup from "@/components/CompleteProfilePopup";
@@ -167,6 +169,7 @@ export default async function RootLayout({
 
         <LocaleProvider locale={locale} dict={dictionaryFor(locale)}>
         <Providers>
+          {holidayNoticeActive() && <HolidayNotice />}
           {promo && <PromoBar percent={promo.percent} endsAt={promo.endsAt} theme={promo.theme} />}
           <Navbar />
           <main className="flex-1">{children}</main>

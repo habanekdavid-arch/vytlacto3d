@@ -175,3 +175,18 @@ html.dark .hover\:bg-black\/5:hover { background-color: rgb(255 255 255 / 0.06);
 
 /* Zavretá lišta „Máte pri modeli problém…“ — skrytá ešte pred vykreslením (bez posunu obsahu). */
 html.contact-notice-dismissed .contact-notice { display: none; }
+
+/* Vianočný oznam (components/HolidayNotice): padajúce vločky */
+@keyframes holidayFlake {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(70px) rotate(180deg); opacity: 0; }
+}
+.holiday-flake {
+  animation-name: holidayFlake;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-flake { animation: none; opacity: 0.5; top: 30%; }
+}
