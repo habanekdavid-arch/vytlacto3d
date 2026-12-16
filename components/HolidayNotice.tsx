@@ -1,11 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { HOLIDAY_NOTICE } from "@/lib/holiday-notice";
-
-const STORAGE_KEY = "vytlacto3d:holiday-notice-closed";
 
 // Vločky: pevné polohy, aby sa server a prehliadač zhodli.
 const FLAKES = [
@@ -30,29 +27,14 @@ function formatDate(iso: string, locale: string) {
 
 /**
  * Vianočný oznam nad navigáciou: úzka lišta, ktorá odroluje s obsahom
- * (nie je prilepená), takže na mobile nezakryje obrazovku. Dá sa zavrieť;
- * v administrácii sa nezobrazuje.
+ * (nie je prilepená), takže na mobile nezakryje obrazovku. Zavrieť sa nedá
+ * — oznam má vidieť každý; v administrácii sa nezobrazuje.
  */
 export default function HolidayNotice() {
   const t = useT();
   const locale = useLocale();
   const pathname = usePathname() ?? "/";
-  const [closed, setClosed] = useState(false);
-
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem(STORAGE_KEY) === HOLIDAY_NOTICE.id) setClosed(true);
-    } catch {}
-  }, []);
-
-  if (closed || pathname.startsWith("/admin")) return null;
-
-  const close = () => {
-    setClosed(true);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, HOLIDAY_NOTICE.id);
-    } catch {}
-  };
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <div
@@ -85,17 +67,6 @@ export default function HolidayNotice() {
           {t("objednávky prijímame, ich výroba však začne až v novom roku.")}{" "}
           <span className="text-white/80">{t("Ďakujeme za pochopenie a prajeme krásne sviatky!")}</span>
         </p>
-        <button
-          type="button"
-          onClick={close}
-          aria-label={t("Zavrieť")}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white"
-        >
-          <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-            <line x1="1" y1="1" x2="13" y2="13" />
-            <line x1="13" y1="1" x2="1" y2="13" />
-          </svg>
-        </button>
       </div>
     </div>
   );
