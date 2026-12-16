@@ -1,11 +1,9 @@
 /**
  * Oznam na vrchu webu: počas sviatkov objednávky prijímame, výroba začne
  * až v novom roku. Zobrazuje sa od nasadenia do konca `until`; potom sa sám
- * vypne. Na ďalšie sviatky stačí zmeniť dátumy (a `id`, aby sa ukázal aj
- * tým, čo minulý zavreli).
+ * vypne. Na ďalšie sviatky stačí zmeniť dátumy.
  */
 export const HOLIDAY_NOTICE = {
-  id: "vianoce-2026",
   /** Obdobie, ktoré oznam opisuje (bez výroby). */
   from: "2026-12-21",
   to: "2027-01-04",
