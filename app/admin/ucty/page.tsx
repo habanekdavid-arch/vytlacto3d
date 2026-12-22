@@ -128,7 +128,13 @@ export default async function AdminUctyPage({
                   {visible.map((r) => (
                     <tr key={r.key} className="align-top hover:bg-neutral-50/60">
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-neutral-900">{r.name}</div>
+                        <Link
+                          href={`/admin/ucty/detail?k=${encodeURIComponent(r.key)}`}
+                          className="font-semibold text-neutral-900 underline decoration-[#FFAE00] decoration-2 underline-offset-4 hover:text-[#b07a00]"
+                          title="Otvoriť detail — IČO, DIČ, adresy a objednávky"
+                        >
+                          {r.name}
+                        </Link>
                         {r.company && <div className="text-xs text-neutral-500">{r.company}</div>}
                       </td>
                       <td className="px-4 py-3">
@@ -167,6 +173,12 @@ export default async function AdminUctyPage({
                         )}
                       </td>
                       <td className="px-4 py-3 text-right">
+                        <Link
+                          href={`/admin/ucty/detail?k=${encodeURIComponent(r.key)}`}
+                          className="mb-2 inline-block rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-neutral-800"
+                        >
+                          Detail →
+                        </Link>
                         {r.isAdmin ? (
                           r.key === me ? (
                             <span className="text-xs text-neutral-400">to ste vy</span>
