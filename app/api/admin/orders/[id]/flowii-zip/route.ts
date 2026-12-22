@@ -13,7 +13,8 @@ export const maxDuration = 60;
 /**
  * Admin: ZIP so zložkou „1_administrativa“ a modelmi pomenovanými
  * „<číslo zákazky FLOWii>_<meno klienta>_<názov súboru>“
- * (napr. 1_administrativa/4669_Jozef Staš_msi_20261221-04_konzola.stl).
+ * (napr. 1_administrativa/4669_Jozef Staš_msi_20261221-04_konzola.stl),
+ * ZIP sa volá rovnako (4669_Jozef Staš_msi_20261221-04_konzola.zip).
  */
 
 const FOLDER = "1_administrativa";
@@ -81,11 +82,14 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   }
   if (!Object.values(zip.files).some((f) => !f.dir)) return message("Žiadny model sa nepodarilo načítať.", 500);
 
+  // Názov ZIP = celý názov ako pri modeli (bez prípony), pri viacerých modeloch podľa prvého.
+  const firstFile = safePart(files[0]?.fileName ?? "").replace(/\.[^.]+$/, "") || "model";
+  const zipBase = `${safePart(serial)}_${client}_${firstFile}`;
   const buffer = await zip.generateAsync({ type: "nodebuffer" });
   return new NextResponse(new Uint8Array(buffer), {
     headers: {
       "Content-Type": "application/zip",
-      "Content-Disposition": contentDisposition("attachment", `${safePart(serial)}_${client}.zip`),
+      "Content-Disposition": contentDisposition("attachment", `${zipBase}.zip`),
       ...(failed.length ? { "X-Failed-Files": encodeURIComponent(failed.join(", ")) } : {}),
     },
   });
