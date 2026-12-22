@@ -602,6 +602,16 @@ function buildTaskBody(draft: FlowiiZakazkaDraft, refs: TaskRefs, partnerId: str
   };
 }
 
+/** Číslo zákazky, ktoré jej pridelilo FLOWii (napr. 4669) — len čítanie. */
+export async function readFlowiiZakazkaSerial(flowiiOrderId: string): Promise<string | null> {
+  const creds = getFlowiiCredentials();
+  if (!creds) return null;
+  const client = new FlowiiClient(creds);
+  const companyId = pickCompanyId(await client.list("/companies"));
+  const detail = await client.get(`/orders/${encodeURIComponent(flowiiOrderId)}`, { companyId });
+  return String(detail?.data?.attributes?.["serial-nr"] ?? "").trim() || null;
+}
+
 /** Firma (fakturačné údaje) podľa nastavení — rovnaká ako pri zákazkách (pre faktúry). */
 export async function resolveFlowiiCompanyDataId(client: FlowiiClient): Promise<string> {
   const creds = getFlowiiCredentials();

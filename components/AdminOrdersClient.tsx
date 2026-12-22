@@ -440,6 +440,13 @@ export default function AdminOrdersClient({
                         <a href={`/api/file?key=${encodeURIComponent(order.fileKey)}`} download className={actBtn}>
                           {order.modelCount > 1 ? "Stiahnuť 1. model" : "Stiahnuť STL"}
                         </a>
+                        <a
+                          href={`/api/admin/orders/${order.id}/flowii-zip`}
+                          className={actBtn}
+                          title="ZIP so zložkou 1_administrativa — model ako „číslo zákazky FLOWii_meno klienta_názov súboru“"
+                        >
+                          1_administrativa
+                        </a>
                         {order.modelCount > 1 && (
                           <a href={`/api/admin/orders/${order.id}/download-all`} className={actBtn}>
                             ZIP ({order.modelCount})
