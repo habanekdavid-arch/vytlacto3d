@@ -375,39 +375,34 @@ export default function AdminOrdersClient({
                         )}
                       </div>
 
-                      <div className="flex flex-wrap content-start gap-1.5 md:w-[330px] md:justify-end">
-                        {/* Ďalší krok v stave objednávky */}
-                        {order.status === "PENDING" && (
-                          <button onClick={() => handleStatusChange(order.id, "PAID")} disabled={busy} className="rounded-lg bg-[#FFAE00] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#e09d00] disabled:opacity-50">
+                      {/* Pevná mriežka — každé tlačidlo je vo všetkých objednávkach na rovnakom mieste. */}
+                      <div className="grid grid-cols-3 content-start gap-1.5 md:w-[372px] [&>*]:flex [&>*]:min-h-[32px] [&>*]:w-full [&>*]:items-center [&>*]:justify-center [&>*]:text-center">
+                        {/* 1. riadok: ďalší krok v stave objednávky (2 stĺpce) + štítok Packeta */}
+                        {order.status === "PENDING" ? (
+                          <button onClick={() => handleStatusChange(order.id, "PAID")} disabled={busy} className="col-span-2 rounded-lg bg-[#FFAE00] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#e09d00] disabled:opacity-50">
                             {busy ? "..." : "Označiť PAID"}
                           </button>
-                        )}
-                        {order.status === "AWAITING_TRANSFER" && (
-                          <>
-                            <button onClick={() => handleStatusChange(order.id, "PAID")} disabled={busy} className="rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-700 disabled:opacity-50">
-                              {busy ? "..." : "✓ Platba prijatá"}
-                            </button>
-                            <button onClick={() => resendTransferEmail(order.id)} disabled={resendingId === order.id} className="rounded-lg border border-orange-300 bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-800 hover:bg-orange-100 disabled:opacity-50">
-                              {resendingId === order.id ? "Odosielam..." : "Poslať znova platobné údaje"}
-                            </button>
-                          </>
-                        )}
-                        {order.status === "PAID" && (
-                          <button onClick={() => handleStatusChange(order.id, "IN_PRODUCTION")} disabled={busy} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50">
+                        ) : order.status === "AWAITING_TRANSFER" ? (
+                          <button onClick={() => handleStatusChange(order.id, "PAID")} disabled={busy} className="col-span-2 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-700 disabled:opacity-50">
+                            {busy ? "..." : "✓ Platba prijatá"}
+                          </button>
+                        ) : order.status === "PAID" ? (
+                          <button onClick={() => handleStatusChange(order.id, "IN_PRODUCTION")} disabled={busy} className="col-span-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50">
                             {busy ? "..." : "Spustiť tlač"}
                           </button>
-                        )}
-                        {order.status === "IN_PRODUCTION" && (
-                          <button onClick={() => handleStatusChange(order.id, "SHIPPED")} disabled={busy} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50">
+                        ) : order.status === "IN_PRODUCTION" ? (
+                          <button onClick={() => handleStatusChange(order.id, "SHIPPED")} disabled={busy} className="col-span-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50">
                             {busy ? "..." : "Označiť ODOSLANÉ"}
                           </button>
-                        )}
-                        {order.status === "SHIPPED" && (
-                          <button onClick={() => handleStatusChange(order.id, "DELIVERED")} disabled={busy} className="rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-700 disabled:opacity-50">
+                        ) : order.status === "SHIPPED" ? (
+                          <button onClick={() => handleStatusChange(order.id, "DELIVERED")} disabled={busy} className="col-span-2 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-700 disabled:opacity-50">
                             {busy ? "..." : "Označiť DORUČENÉ"}
                           </button>
+                        ) : (
+                          <span className="col-span-2 rounded-lg border border-dashed border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-400">
+                            {order.status === "DELIVERED" ? "Doručené ✓" : order.status === "CANCELLED" ? "Zrušená" : "—"}
+                          </span>
                         )}
-
                         <Link
                           href={`/admin/orders/${order.id}#packeta`}
                           title={
@@ -418,7 +413,7 @@ export default function AdminOrdersClient({
                               : "Objednávka nemá výdajné miesto Packeta"
                           }
                           className={[
-                            "inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold transition",
+                            "gap-1 rounded-lg border px-2 py-1.5 text-xs font-bold transition",
                             order.packetaBarcodeText
                               ? "border-green-300 bg-green-50 text-green-800 hover:bg-green-100"
                               : order.isPacketa
@@ -427,19 +422,29 @@ export default function AdminOrdersClient({
                           ].join(" ")}
                         >
                           <PacketaIcon />
-                          {order.packetaBarcodeText ? `Štítok ✓` : "Štítok Packeta"}
+                          {order.packetaBarcodeText ? `Štítok ✓` : "Štítok"}
                         </Link>
-                        <ModelPreviewAllButton
-                          items={order.models}
-                          className={actBtn}
-                          label={order.models.length > 1 ? `Náhľad (${order.models.length})` : "Náhľad"}
-                        />
+
+                        {/* 2. riadok: model */}
+                        <div className="[&>button]:h-full [&>button]:w-full">
+                          {order.models.length > 0 ? (
+                            <ModelPreviewAllButton
+                              items={order.models}
+                              className={actBtn}
+                              label={order.models.length > 1 ? `Náhľad (${order.models.length})` : "Náhľad"}
+                            />
+                          ) : (
+                            <span className={`${actBtn} w-full cursor-not-allowed text-center opacity-40`}>Náhľad</span>
+                          )}
+                        </div>
                         <a href={`/api/file?key=${encodeURIComponent(order.fileKey)}`} target="_blank" rel="noreferrer" className={actBtn}>
                           Otvoriť STL
                         </a>
-                        <a href={`/api/file?key=${encodeURIComponent(order.fileKey)}`} download className={actBtn}>
-                          {order.modelCount > 1 ? "Stiahnuť 1. model" : "Stiahnuť STL"}
+                        <a href={`/api/file?key=${encodeURIComponent(order.fileKey)}`} download className={actBtn} title={order.modelCount > 1 ? "Stiahne 1. model" : undefined}>
+                          {order.modelCount > 1 ? "STL (1.)" : "Stiahnuť STL"}
                         </a>
+
+                        {/* 3. riadok: súbory */}
                         <a
                           href={`/api/admin/orders/${order.id}/flowii-zip`}
                           className={actBtn}
@@ -447,14 +452,27 @@ export default function AdminOrdersClient({
                         >
                           1_administrativa
                         </a>
-                        {order.modelCount > 1 && (
+                        {order.modelCount > 1 ? (
                           <a href={`/api/admin/orders/${order.id}/download-all`} className={actBtn}>
                             ZIP ({order.modelCount})
                           </a>
+                        ) : (
+                          <span className={`${actBtn} cursor-not-allowed opacity-40`} title="Objednávka má len jeden model">
+                            ZIP
+                          </span>
                         )}
                         <Link href={`/admin/orders/${order.id}`} className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-neutral-800">
                           Detail →
                         </Link>
+
+                        {/* 4. riadok: platobné údaje (len pri prevode) + vymazať */}
+                        {order.status === "AWAITING_TRANSFER" ? (
+                          <button onClick={() => resendTransferEmail(order.id)} disabled={resendingId === order.id} className="col-span-2 rounded-lg border border-orange-300 bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-800 hover:bg-orange-100 disabled:opacity-50">
+                            {resendingId === order.id ? "Odosielam..." : "Poslať znova platobné údaje"}
+                          </button>
+                        ) : (
+                          <span className="col-span-2" aria-hidden="true" />
+                        )}
                         <button
                           onClick={() => handleDelete(order)}
                           disabled={deletingId === order.id}
